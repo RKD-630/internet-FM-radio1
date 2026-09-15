@@ -1,321 +1,519 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-    <title>RKD FM | Next-Gen Internet Radio Discovery</title>
-    <meta name="description" content="Discover and stream world FM internet stations with RKD FM. Rapidly scan, play, and save your favorite stations with futuristic audio visualizers.">
-    
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Icons & HLS Stream Player -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    
-    <link rel="stylesheet" href="style.css">
-</head>
+<!DOCTYPE html><html lang="hi"><head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PostForge — Social Post Maker</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700;800;900&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&amp;family=Oswald:wght@400;500;600;700&amp;family=Permanent+Marker&amp;display=swap" rel="stylesheet" />
+
+<script src="https://cdn.jsdelivr.net/npm/fabric@6.7.1/dist/index.min.js"></script>
+
+<link rel="stylesheet" href="style.css" /></head>
+
 <body>
-    <div class="app-container">
-        <!-- Dynamic Background Lights -->
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="blob blob-3"></div>
-        <div class="cyber-grid-overlay"></div>
-        
-        <!-- Top App Header -->
-        <header>
-            <div class="logo">
-                <div class="logo-text-group">
-                    <img src="rkd_logo.png" alt="RKD Logo" class="header-logo-img">
-                    <div class="logo-text-inner">
-                        <span class="logo-title">RKD FM</span>
-                        <span class="logo-sub">CYBER RADIO DECK</span>
-                    </div>
+
+<div class="app">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+
+        <div class="logo">
+            <div class="logo-mark">✦</div>
+            PostForge
+        </div>
+
+        <!-- TOP QUICK TOOLS (desktop + tablet) -->
+        <div class="top-quick-tools" id="topQuickTools">
+            <button class="top-tool-btn" onclick="openPanel('templates')" title="Templates">
+                <span class="tqt-icon">▦</span>
+                <span class="tqt-label">Templates</span>
+            </button>
+            <button class="top-tool-btn" onclick="openPanel('filters')" title="Filters">
+                <span class="tqt-icon">◐</span>
+                <span class="tqt-label">Filters</span>
+            </button>
+            <button class="top-tool-btn" onclick="openPanel('layers')" title="Layers">
+                <span class="tqt-icon">☷</span>
+                <span class="tqt-label">Layers</span>
+            </button>
+            <button class="top-tool-btn" onclick="openPanel('background')" title="Background">
+                <span class="tqt-icon">●</span>
+                <span class="tqt-label">Background</span>
+            </button>
+            <button class="top-tool-btn" onclick="fitCanvas()" title="Fit Canvas">
+                <span class="tqt-icon">⛶</span>
+                <span class="tqt-label">Fit Canvas</span>
+            </button>
+        </div>
+
+        <div class="top-actions">
+            <button class="icon-btn" onclick="undo()" title="Undo">↶</button>
+            <button class="icon-btn" onclick="redo()" title="Redo">↷</button>
+            <button class="icon-btn" onclick="togglePreview()">◉ Preview</button>
+            <button class="action-btn export-btn" onclick="exportPNG()">Export PNG</button>
+        </div>
+
+    </header>
+
+    <main class="main">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-title">Create</div>
+
+            <button class="side-btn active" onclick="openPanel('templates')">
+                <span class="side-icon">▦</span> Templates
+            </button>
+
+            <button class="side-btn" onclick="addText()">
+                <span class="side-icon">T</span> Text
+            </button>
+
+            <button class="side-btn" onclick="document.getElementById('imageUpload').click()">
+                <span class="side-icon">▧</span> Image
+            </button>
+
+            <button class="side-btn" onclick="openPanel('shapes')">
+                <span class="side-icon">□</span> Shapes
+            </button>
+
+            <button class="side-btn" onclick="openPanel('frames')">
+                <span class="side-icon">🖼</span> Frames
+            </button>
+
+            <button class="side-btn" onclick="openPanel('styles')">
+                <span class="side-icon">✦</span> Text Styles
+            </button>
+
+            <button class="side-btn" onclick="openPanel('filters')">
+                <span class="side-icon">◐</span> Filters
+            </button>
+
+            <button class="side-btn" onclick="openPanel('layers')">
+                <span class="side-icon">☷</span> Layers
+            </button>
+
+            <div class="sidebar-title">Canvas</div>
+
+            <button class="side-btn" onclick="openPanel('background')">
+                <span class="side-icon">●</span> Background
+            </button>
+
+            <button class="side-btn" onclick="fitCanvas()">
+                <span class="side-icon">⛶</span> Fit Canvas
+            </button>
+
+            <input id="imageUpload" type="file" accept="image/*" hidden="" onchange="uploadImage(event)" />
+
+        </aside>
+
+        <!-- WORKSPACE -->
+        <section class="workspace">
+
+            <div class="canvas-area" id="canvasArea">
+
+                <div class="canvas-wrap">
+                    <canvas id="canvas"></canvas>
+                </div>
+
+            </div>
+
+            <div class="canvas-footer">
+                <div class="zoom">
+                    <button onclick="zoomOut()">−</button>
+                    <span id="zoomText">100%</span>
+                    <button onclick="zoomIn()">+</button>
                 </div>
             </div>
 
+        </section>
 
-            <div class="header-controls">
-                <!-- Sleep Timer Button -->
-                <div class="sleep-timer-wrapper">
-                    <button id="sleep-timer-btn" class="icon-btn theme-btn" title="Sleep Timer">
-                        <i data-lucide="clock"></i>
-                        <span id="timer-badge" class="timer-badge" style="display: none;">OFF</span>
+        <!-- RIGHT PANEL -->
+        <aside class="right-panel" id="rightPanel">
+
+            <!-- TEMPLATES -->
+            <section class="panel-section" id="templatesPanel">
+
+                <div class="panel-heading">
+                    <span>Templates</span>
+                    <span style="color:#888">12</span>
+                </div>
+
+                <div class="style-grid">
+
+                    <div class="style style-news" onclick="templateNews()">
+                        BREAKING<br />NEWS
+                    </div>
+
+                    <div class="style style-breaking" onclick="templateRed()">
+                        बड़ी खबर
+                    </div>
+
+                    <div class="style style-poster" onclick="templateYellow()">
+                        VIRAL<br />POST
+                    </div>
+
+                    <div class="style style-neon" onclick="templateNeon()">
+                        TRENDING
+                    </div>
+
+                    <div class="style style-clean" onclick="templateClean()">
+                        QUOTE
+                    </div>
+
+                    <div class="style style-red" onclick="templateDark()">
+                        UPDATE
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- TEXT -->
+            <section class="panel-section" id="textPanel">
+
+                <div class="panel-heading">
+                    <span>Text</span>
+                </div>
+
+                <div class="field">
+                    <label>TEXT</label>
+                    <input id="textInput" value="खुद पर हमेशा भरोसा करने का हुनर सीख लो" oninput="updateText()" />
+                </div>
+
+                <div class="field">
+                    <label>FONT</label>
+                    <select id="fontSelect" onchange="updateFont()">
+                        <option value="Noto Sans Devanagari">Noto Sans Devanagari</option>
+                        <option value="Inter">Inter</option>
+                        <option value="Anton">Anton</option>
+                        <option value="Bebas Neue">Bebas Neue</option>
+                        <option value="Oswald">Oswald</option>
+                        <option value="Permanent Marker">Permanent Marker</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>SIZE</label>
+                    <input id="fontSize" type="range" min="15" max="180" value="55" oninput="updateFontSize()" onchange="saveHistory()" />
+                </div>
+
+                <div class="field">
+                    <label>COLOR</label>
+                    <div class="color-row">
+                        <input id="textColor" class="color-input" type="color" value="#ffffff" onchange="updateColor()" />
+                        <input id="strokeColor" class="color-input" type="color" value="#000000" onchange="updateStroke()" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>STROKE WIDTH</label>
+                    <input id="strokeWidth" type="range" min="0" max="15" value="3" oninput="updateStrokeWidth()" onchange="saveHistory()" />
+                </div>
+
+                <button class="full-btn" onclick="addText()">
+                    + Add New Text
+                </button>
+
+            </section>
+
+            <!-- TEXT STYLES -->
+            <section class="panel-section" id="stylesPanel">
+
+                <div class="panel-heading">
+                    <span>Quick Text Styles</span>
+                </div>
+
+                <div class="style-grid">
+
+                    <div class="style style-news" onclick="applyStyle('news')">
+                        सरकारी DATA
+                    </div>
+
+                    <div class="style style-breaking" onclick="applyStyle('breaking')">
+                        बड़ी खबर
+                    </div>
+
+                    <div class="style style-poster" onclick="applyStyle('poster')">
+                        VIRAL
+                    </div>
+
+                    <div class="style style-neon" onclick="applyStyle('neon')">
+                        TRENDING
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FILTERS -->
+            <section class="panel-section" id="filtersPanel">
+
+                <div class="panel-heading">
+                    <span>Filters</span>
+                </div>
+
+                <div class="style-grid">
+
+                    <button class="full-btn" onclick="filterImage('none')">
+                        Original
                     </button>
-                    <div id="sleep-timer-menu" class="sleep-timer-menu glass" style="display: none;">
-                        <span class="menu-title">Sleep Timer</span>
-                        <button data-minutes="0" class="timer-opt active">Off</button>
-                        <button data-minutes="15" class="timer-opt">15 Min</button>
-                        <button data-minutes="30" class="timer-opt">30 Min</button>
-                        <button data-minutes="45" class="timer-opt">45 Min</button>
-                        <button data-minutes="60" class="timer-opt">60 Min</button>
-                    </div>
+
+                    <button class="full-btn" onclick="filterImage('gray')">
+                        B&amp;W
+                    </button>
+
+                    <button class="full-btn" onclick="filterImage('sepia')">
+                        Sepia
+                    </button>
+
+                    <button class="full-btn" onclick="filterImage('contrast')">
+                        Contrast
+                    </button>
+
+                    <button class="full-btn" onclick="filterImage('bright')">
+                        Bright
+                    </button>
+
+                    <button class="full-btn" onclick="filterImage('dramatic')">
+                        Dramatic
+                    </button>
+
                 </div>
 
-                <button id="fullscreen-btn" class="icon-btn theme-btn" title="Toggle Fullscreen">
-                    <i data-lucide="maximize" id="fullscreen-icon"></i>
-                </button>
-                
-                <button id="theme-toggle" class="icon-btn theme-btn" title="Toggle Light/Dark Theme">
-                    <i data-lucide="moon" id="theme-icon"></i>
-                </button>
-            </div>
-        </header>
-
-
-
-        <main>
-        <div id="discovery-view">
-            <!-- Main Vintage Receiver Deck (Model SX-1970 High Fidelity) -->
-            <section class="hero-section vintage-receiver-section" id="hero-section">
-                <div class="vintage-receiver-chassis">
-                    <!-- Category Selector Bar (Compact Chassis Header) -->
-                    <nav class="category-nav glass" id="categories-nav">
-                        <button id="mode-toggle-btn" class="tab-btn action-btn india-active mode-pill-btn">
-                            <span id="mode-toggle-icon" class="flag-icon">🇮🇳</span>
-                            <span id="mode-toggle-text">India</span>
-                        </button>
-                        
-                        <div class="cats-wrapper" id="categories-bar">
-                            <div class="cat-scroll" id="india-cats">
-                        <button class="cat-btn active" data-tag="">ALL</button>
-                        <button class="cat-btn" data-tag="bollywood">BOLLYWOOD</button>
-                        <button class="cat-btn" data-tag="news">NEWS</button>
-                        <button class="cat-btn" data-tag="bhakti">BHAKTI</button>
-                        <button class="cat-btn" data-tag="dj remix">DJ - REMIX</button>
-                        <button class="cat-btn" data-tag="classic">CLASSIC</button>
-                        <button class="cat-btn" data-tag="bangla">BANGLA</button>
-                        <button class="cat-btn" data-tag="singer">SINGER</button>
-                        <button class="cat-btn" data-tag="gazal">GAZAL</button>
-                        <button class="cat-btn" data-tag="music">MUSIC</button>
-                        <button class="cat-btn" data-tag="air">AIR</button>
-                        <button class="cat-btn" data-tag="bhojpuri">BHOJPURI</button>
-                        <button class="cat-btn" data-tag="punjabi">PUNJABI</button>
-                        <button class="cat-btn" data-tag="regional">REGIONAL</button>
-                    </div>
-                            
-                            <div class="cat-scroll" id="global-cats" style="display: none;">
-                        <button class="cat-btn active" data-tag="">ALL</button>
-                        <button class="cat-btn" data-tag="australia news">AUSTRALIA NEWS</button>
-                        <button class="cat-btn" data-tag="euro news">EURO NEWS</button>
-                        <button class="cat-btn" data-tag="bbc news">BBC NEWS</button>
-                        <button class="cat-btn" data-tag="us news">US NEWS</button>
-                        <button class="cat-btn" data-tag="world news">WORLD NEWS</button>
-                        <button class="cat-btn" data-tag="russian news">RUSSIAN NEWS</button>
-                        <button class="cat-btn" data-tag="pop">POP</button>
-                        <button class="cat-btn" data-tag="rock">ROCK</button>
-                        <button class="cat-btn" data-tag="jazz">JAZZ</button>
-                        <button class="cat-btn" data-tag="classical">CLASSICAL</button>
-                        <button class="cat-btn" data-tag="hip hop">HIP HOP</button>
-                        <button class="cat-btn" data-tag="electronic">ELECTRONIC</button>
-                        <button class="cat-btn" data-tag="ambient">AMBIENT</button>
-                        <button class="cat-btn" data-tag="dance music">DANCE MUSIC</button>
-                        <button class="cat-btn" data-tag="educational">EDUCATIONAL</button>
-                        <button class="cat-btn" data-tag="sports">SPORTS</button>
-                        <button class="cat-btn" data-tag="talk">TALK</button>
-                    </div>
-                        </div>
-                    </nav>
-
-                    <!-- TOP PANEL: Dark Charcoal Display & Dual VU Meters -->
-                    <div class="top-dark-panel">
-
-                        <!-- Lower Display & Dial Screen -->
-                        <div class="receiver-display-screen">
-                            <div class="display-top-bar">
-                                <div class="vfd-screen">
-                                    <span id="player-status" class="status-badge-vfd">READY</span>
-                                    <span id="current-station-name" class="vfd-text">PLEASE SELECT A STATION</span>
-                                    <span id="current-station-meta" class="vfd-sub-text" style="display:none;"></span>
-                                </div>
-                            </div>
-
-                            <!-- Horizontal FM Tuning Scale -->
-                            <div class="fm-dial-container" id="fm-dial-track">
-                                <div class="dial-scale-lines">
-                                    <div class="dial-needle" id="dial-needle">
-                                        <div class="needle-head"></div>
-                                        <div class="needle-line"></div>
-                                    </div>
-                                    <div class="dial-ticks-bg"></div>
-                                    <div class="dial-numbers">
-                                        <span>88</span>
-                                        <span>90</span>
-                                        <span>92</span>
-                                        <span>94</span>
-                                        <span>96</span>
-                                        <span>98</span>
-                                        <span>100</span>
-                                        <span>102</span>
-                                        <span>104</span>
-                                        <span>106</span>
-                                        <span>108</span>
-                                    </div>
-                                </div>
-                                <div class="dial-footer-row">
-                                    <span class="freq-bound">88 MHz</span>
-                                    <span class="center-title">FM STEREO RECEIVER</span>
-                                    <span class="freq-bound">108 MHz</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- BOTTOM PANEL: Brushed Silver Aluminum Faceplate -->
-                    <div class="bottom-silver-panel">
-                        <div class="controls-top-row">
-                            <!-- Left: 3 Skeuomorphic Rotary Knobs -->
-                            <div class="rotary-knobs-group">
-                                <!-- Volume Knob -->
-                                <div class="knob-wrapper" id="knob-volume-wrapper">
-                                    <span class="knob-label">VOLUME</span>
-                                    <div class="knob-control" id="knob-volume" data-knob="volume">
-                                        <div class="knob-dial">
-                                            <div class="knob-indicator"></div>
-                                        </div>
-                                    </div>
-                                    <span class="knob-value" id="volume-val-display">10%</span>
-                                </div>
-
-                                <!-- Tuning Knob -->
-                                <div class="knob-wrapper" id="knob-tuning-wrapper">
-                                    <span class="knob-label">TUNING</span>
-                                    <div class="knob-control" id="knob-tuning" data-knob="tuning">
-                                        <div class="knob-dial tuning-dial-style">
-                                            <div class="knob-indicator red-indicator"></div>
-                                        </div>
-                                    </div>
-                                    <span class="knob-value" id="tuning-val-display">88.0 MHz</span>
-                                </div>
-
-                                <!-- Bass Knob -->
-                                <div class="knob-wrapper" id="knob-bass-wrapper">
-                                    <span class="knob-label">BASS</span>
-                                    <div class="knob-control" id="knob-bass" data-knob="bass">
-                                        <div class="knob-dial">
-                                            <div class="knob-indicator"></div>
-                                        </div>
-                                    </div>
-                                    <span class="knob-value" id="bass-val-display">0</span>
-                                </div>
-                            </div>
-
-                            <!-- Right: Receiver Toggles Box -->
-                            <div class="toggles-box">
-                                <div class="box-header-title">RADIO PLAY CONTROLLER</div>
-                                <div class="toggles-buttons-row">
-                                    <button class="receiver-push-btn pwr-btn" id="btn-toggle-pwr" title="Previous Station">
-                                        <i data-lucide="skip-back"></i>
-                                    </button>
-                                    <button class="receiver-push-btn st-btn" id="btn-toggle-st" title="Play / Pause">
-                                        <i data-lucide="play"></i>
-                                    </button>
-                                    <button class="receiver-push-btn mut-btn" id="btn-toggle-mut" title="Next Station">
-                                        <i data-lucide="skip-forward"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Presets Box -->
-                        <div class="presets-box">
-                            <div class="box-header-title">PRESETS</div>
-                            <div class="presets-buttons-row">
-                                <button class="preset-btn" data-preset="autoscan" id="preset-btn-autoscan" title="Auto Scan Stations">AUTO SCAN</button>
-                                <button class="preset-btn active" data-preset="discover" id="preset-btn-discover" title="Discover Stations">DISCOVER</button>
-                                <button class="preset-btn" data-preset="playlist" id="preset-btn-playlist" title="My Playlist">PLAYLIST</button>
-                                <button class="preset-btn" data-preset="refresh" id="preset-btn-refresh" title="Refresh Station List">REFRESH</button>
-                            </div>
-                        </div>
-
-                        <!-- Station List Carousel (Scroll Left to Right / Right to Left) -->
-                        <div class="chassis-stations-box">
-                            <div class="chassis-stations-header">
-                                <span class="box-header-title">LIVE RADIO STATIONS</span>
-                                <span id="results-count" class="results-badge">0 stations found</span>
-                            </div>
-                            
-                            <div id="stations-grid" class="stations-list stations-horizontal-scroll">
-                                <!-- Stations injected here -->
-                            </div>
-                            
-                            <div class="loader-container" id="main-loader" style="display: none;">
-                                <div class="loader-cyber">
-                                    <div class="spinner"></div>
-                                    <span>Scanning Frequencies...</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Hidden Station Info Img to satisfy legacy JS handlers -->
-                        <img id="current-station-info-img" src="rkd_logo.png" style="display:none;" alt="Station Logo">
-
-                        <!-- Footer Model Plate Text -->
-                        <div class="chassis-footer-row">
-                            <span class="model-name">MODEL SX-1970 HIGH FIDELITY</span>
-                            <span class="drag-hint">DRAG KNOBS UP/DOWN TO ALIGN</span>
-                        </div>
-                    </div>
-                </div>
             </section>
-        </div>
 
-        <!-- Full Playlist View -->
-        <div id="playlist-view" style="display: none;">
-            <section class="content-grid-single">
-                <div class="section-header">
-                    <h2>Your Saved Stations Playlist</h2>
+            <!-- SHAPES -->
+            <section class="panel-section" id="shapesPanel">
+
+                <div class="panel-heading">
+                    <span>Shapes</span>
                 </div>
-                <div id="full-playlist-list" class="stations-list">
-                    <!-- Playlist will be rendered here -->
+
+                <div class="style-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px;">
+
+                    <button class="full-btn" onclick="addShape('rect')">Rectangle</button>
+                    <button class="full-btn" onclick="addShape('rounded')">Rounded</button>
+                    <button class="full-btn" onclick="addShape('circle')">Circle</button>
+                    <button class="full-btn" onclick="addShape('triangle')">Triangle</button>
+                    <button class="full-btn" onclick="addShape('star')">Star</button>
+                    <button class="full-btn" onclick="addShape('hexagon')">Hexagon</button>
+                    <button class="full-btn" onclick="addShape('pill')">Pill</button>
+                    <button class="full-btn" onclick="addShape('badge')">Badge</button>
+                    <button class="full-btn" onclick="addShape('line')">Line</button>
+
                 </div>
+
+                <div class="field">
+                    <label>SHAPE COLOR</label>
+                    <div class="color-row">
+                        <input id="shapeColor" class="color-input" type="color" value="#ff2d20" onchange="updateShapeColor()" />
+                        <input id="shapeStrokeColor" class="color-input" type="color" value="#000000" onchange="updateShapeStroke()" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>OPACITY</label>
+                    <input id="shapeOpacity" type="range" min="0.1" max="1" step="0.05" value="1" oninput="updateShapeOpacity()" onchange="saveHistory()" />
+                </div>
+
             </section>
-        </div>
+
+            <!-- FRAMES -->
+            <section class="panel-section" id="framesPanel">
+
+                <div class="panel-heading">
+                    <span>Frames &amp; Templates</span>
+                </div>
+
+                <div class="style-grid" style="grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px;">
+
+                    <div class="style style-breaking" onclick="addFrame('news')">
+                        NEWS FRAME
+                    </div>
+
+                    <div class="style style-clean" onclick="addFrame('polaroid')">
+                        POLAROID
+                    </div>
+
+                    <div class="style style-poster" onclick="addFrame('gold')">
+                        GOLD LUXURY
+                    </div>
+
+                    <div class="style style-neon" onclick="addFrame('neon')">
+                        NEON GLOW
+                    </div>
+
+                    <div class="style style-red" onclick="addFrame('vintage')">
+                        FILM STRIP
+                    </div>
+
+                    <div class="style style-news" onclick="addFrame('minimal')">
+                        MINIMAL LINE
+                    </div>
+
+                </div>
+
+                <button class="full-btn" style="background:#2d1717; border-color:#552222; color:#ff7777;" onclick="addFrame('none')">
+                    ✕ Remove Frame
+                </button>
+
+            </section>
+
+            <!-- BACKGROUND & CANVAS -->
+            <section class="panel-section" id="backgroundPanel">
+
+                <div class="panel-heading">
+                    <span>Background &amp; Canvas</span>
+                </div>
+
+                <div class="field">
+                    <label>SOLID BACKGROUND COLOR</label>
+                    <div class="color-row" style="align-items:center; gap:10px;">
+                        <input id="bgColor" class="color-input" type="color" value="#080808" onchange="setBackground(this.value)" />
+                        <span id="bgColorHex" style="font-size:13px; font-weight:700; color:#fff;">#080808</span>
+                    </div>
+                </div>
+
+                <div class="panel-heading" style="margin-top:12px; font-size:11px; color:var(--muted);">
+                    <span>SOLID COLOR PRESETS</span>
+                </div>
+
+                <div class="style-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px;">
+
+                    <button class="full-btn" style="background:#080808; border-color:#333;" onclick="setBackground('#080808')">Dark</button>
+                    <button class="full-btn" style="background:#ffffff; color:#000; border-color:#ccc;" onclick="setBackground('#ffffff')">White</button>
+                    <button class="full-btn" style="background:#e52b20; border-color:#ff5555;" onclick="setBackground('#e52b20')">Red</button>
+                    <button class="full-btn" style="background:#ffd400; color:#000; border-color:#ffee55;" onclick="setBackground('#ffd400')">Yellow</button>
+
+                    <button class="full-btn" style="background:#0d1b2a; border-color:#2a4a6e;" onclick="setBackground('#0d1b2a')">Navy</button>
+                    <button class="full-btn" style="background:#1a0933; border-color:#4a2a6e;" onclick="setBackground('#1a0933')">Purple</button>
+                    <button class="full-btn" style="background:#0b2b1a; border-color:#2a6e4a;" onclick="setBackground('#0b2b1a')">Green</button>
+                    <button class="full-btn" style="background:#f5f2eb; color:#000; border-color:#ddd;" onclick="setBackground('#f5f2eb')">Cream</button>
+
+                </div>
+
+                <div class="panel-heading" style="margin-top:12px; font-size:11px; color:var(--muted);">
+                    <span>GRADIENT BACKGROUNDS</span>
+                </div>
+
+                <div class="style-grid" style="grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px;">
+                    <div class="style" style="background: linear-gradient(135deg, #ff2d20, #ff8a00); color:white; font-size:11px; font-weight:700;" onclick="setGradientBackground('#ff2d20', '#ff8a00')">
+                        Sunset Fire
+                    </div>
+                    <div class="style" style="background: linear-gradient(135deg, #090b13, #00eaff); color:white; font-size:11px; font-weight:700;" onclick="setGradientBackground('#090b13', '#00eaff')">
+                        Cyberpunk
+                    </div>
+                    <div class="style" style="background: linear-gradient(135deg, #111111, #ffd700); color:white; font-size:11px; font-weight:700;" onclick="setGradientBackground('#111111', '#ffd700')">
+                        Luxury Gold
+                    </div>
+                    <div class="style" style="background: linear-gradient(135deg, #2b0b0b, #e52b20); color:white; font-size:11px; font-weight:700;" onclick="setGradientBackground('#2b0b0b', '#e52b20')">
+                        Crimson Glow
+                    </div>
+                </div>
+
+                <div class="panel-heading" style="margin-top:12px; font-size:11px; color:var(--muted);">
+                    <span>BACKGROUND IMAGE</span>
+                </div>
+
+                <button class="full-btn" style="margin-bottom:12px;" onclick="document.getElementById('bgImageUpload').click()">
+                    📷 Upload Background Image
+                </button>
+                <input id="bgImageUpload" type="file" accept="image/*" hidden onchange="uploadBackgroundImage(event)" />
+
+                <button class="full-btn" onclick="fitCanvas()">
+                    ⛶ Fit Canvas to Screen
+                </button>
+
+            </section>
+
+            <!-- LAYERS -->
+            <section class="panel-section" id="layersPanel">
+
+                <div class="panel-heading">
+                    <span>Layers</span>
+                    <span id="layerCount">0</span>
+                </div>
+
+                <div class="layers" id="layers"></div>
+
+            </section>
+
+        </aside>
+
     </main>
 
-
-        <!-- Toast Notifications Container -->
-        <div id="toast-container" class="toast-container"></div>
-
-        <!-- Hidden Audio Element -->
-        <audio id="audio-player" autoplay preload="auto" crossorigin="anonymous"></audio>
-        <!-- Keep-Alive Audio for Background Playback -->
-        <audio id="keep-alive-audio" loop preload="auto" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA"></audio>
+    <!-- OPTIONS TRAY (mobile) -->
+    <div class="options-tray" id="optionsTray">
+        <div class="options-tray-inner">
+            <div class="options-tray-title">Options</div>
+            <div class="options-tray-grid">
+                <button class="options-tray-btn" onclick="addText(); closeOptionsTray()">
+                    <span class="otb-icon">T</span>
+                    <span>Text</span>
+                </button>
+                <button class="options-tray-btn" onclick="document.getElementById('imageUpload').click(); closeOptionsTray()">
+                    <span class="otb-icon">▧</span>
+                    <span>Image</span>
+                </button>
+                <button class="options-tray-btn" onclick="mobilePanelFromTray('shapes')">
+                    <span class="otb-icon">□</span>
+                    <span>Shapes</span>
+                </button>
+                <button class="options-tray-btn" onclick="mobilePanelFromTray('frames')">
+                    <span class="otb-icon">🖼</span>
+                    <span>Frames</span>
+                </button>
+                <button class="options-tray-btn" onclick="mobilePanelFromTray('styles')">
+                    <span class="otb-icon">✦</span>
+                    <span>Text Styles</span>
+                </button>
+                <button class="options-tray-btn" onclick="mobilePanelFromTray('filters')">
+                    <span class="otb-icon">◐</span>
+                    <span>Filter</span>
+                </button>
+            </div>
+        </div>
     </div>
+    <div class="options-tray-backdrop" id="optionsTrayBackdrop" onclick="closeOptionsTray()"></div>
 
-    <script src="script.js"></script>
-    <script>
-        // Initialize Lucide icons
-        lucide.createIcons();
+    <!-- MOBILE TOOLBAR -->
+    <nav class="mobile-toolbar">
 
-        // Mouse-following Parallax Glowing Blobs
-        document.addEventListener('mousemove', (e) => {
-            const x = e.clientX;
-            const y = e.clientY;
-            
-            const blob1 = document.querySelector('.blob-1');
-            const blob2 = document.querySelector('.blob-2');
-            const blob3 = document.querySelector('.blob-3');
-            
-            if (blob1 && blob2 && blob3) {
-                const moveX1 = (x - window.innerWidth / 2) * 0.04;
-                const moveY1 = (y - window.innerHeight / 2) * 0.04;
-                blob1.style.transform = `translate(${moveX1}px, ${moveY1}px)`;
-                
-                const moveX2 = (x - window.innerWidth / 2) * -0.04;
-                const moveY2 = (y - window.innerHeight / 2) * -0.04;
-                blob2.style.transform = `translate(${moveX2}px, ${moveY2}px)`;
+        <button class="mobile-tool active" id="mobileTabTemplates" onclick="mobilePanel('templates',this)">
+            <span>▦</span>
+            <span>Templates</span>
+        </button>
 
-                const moveX3 = (x - window.innerWidth / 2) * 0.02;
-                const moveY3 = (y - window.innerHeight / 2) * 0.02;
-                blob3.style.transform = `translate(${moveX3}px, ${moveY3}px)`;
-            }
-        });
-    </script>
-</body>
-</html>
+        <button class="mobile-tool" id="mobileTabFilters" onclick="mobilePanel('filters',this)">
+            <span>◐</span>
+            <span>Filters</span>
+        </button>
 
+        <button class="mobile-tool" id="mobileTabLayers" onclick="mobilePanel('layers',this)">
+            <span>☷</span>
+            <span>Layers</span>
+        </button>
+
+        <button class="mobile-tool" id="mobileTabBackground" onclick="mobilePanel('background',this)">
+            <span>●</span>
+            <span>Background</span>
+        </button>
+
+        <button class="mobile-tool" id="mobileTabOptions" onclick="toggleOptionsTray(this)">
+            <span>⋯</span>
+            <span>Options</span>
+        </button>
+
+    </nav>
+
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+
+
+
+<script src="script.js"></script></body></html>
