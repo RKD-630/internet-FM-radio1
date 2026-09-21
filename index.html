@@ -8,7 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700;800;900&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&amp;family=Oswald:wght@400;500;600;700&amp;family=Permanent+Marker&amp;display=swap" rel="stylesheet" />
 
 <script src="https://cdn.jsdelivr.net/npm/fabric@6.7.1/dist/index.min.js"></script>
-
 <link rel="stylesheet" href="style.css" /></head>
 
 <body>
@@ -23,34 +22,17 @@
             PostForge
         </div>
 
-        <!-- TOP QUICK TOOLS (desktop + tablet) -->
-        <div class="top-quick-tools" id="topQuickTools">
-            <button class="top-tool-btn" onclick="openPanel('templates')" title="Templates">
-                <span class="tqt-icon">▦</span>
-                <span class="tqt-label">Templates</span>
-            </button>
-            <button class="top-tool-btn" onclick="openPanel('filters')" title="Filters">
-                <span class="tqt-icon">◐</span>
-                <span class="tqt-label">Filters</span>
-            </button>
-            <button class="top-tool-btn" onclick="openPanel('layers')" title="Layers">
-                <span class="tqt-icon">☷</span>
-                <span class="tqt-label">Layers</span>
-            </button>
-            <button class="top-tool-btn" onclick="openPanel('background')" title="Background">
-                <span class="tqt-icon">●</span>
-                <span class="tqt-label">Background</span>
-            </button>
-            <button class="top-tool-btn" onclick="fitCanvas()" title="Fit Canvas">
-                <span class="tqt-icon">⛶</span>
-                <span class="tqt-label">Fit Canvas</span>
-            </button>
-        </div>
-
         <div class="top-actions">
+            <select id="standardSelect" onchange="setPostStandard(this.value)" style="width: auto; height: 32px; background: #181b21; color: #f1f5f9; font-size: 12px; font-weight: 600; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer;" title="Post Standard Recommendation">
+                <option value="portrait">4:5 Feed (Recommended ⭐)</option>
+                <option value="square">1:1 Square</option>
+                <option value="story">9:16 Story / Reel</option>
+                <option value="landscape">16:9 Landscape</option>
+            </select>
+            <button class="icon-btn" onclick="toggleSafeZone()" title="Toggle Safe Zone Guides">📐</button>
             <button class="icon-btn" onclick="undo()" title="Undo">↶</button>
             <button class="icon-btn" onclick="redo()" title="Redo">↷</button>
-            <button class="icon-btn" onclick="togglePreview()">◉ Preview</button>
+            <button class="icon-btn" onclick="togglePreview()" title="Preview">◉ Preview</button>
             <button class="action-btn export-btn" onclick="exportPNG()">Export PNG</button>
         </div>
 
@@ -67,11 +49,15 @@
                 <span class="side-icon">▦</span> Templates
             </button>
 
+            <button class="side-btn" onclick="openPanel('interactiveText')">
+                <span class="side-icon">💬</span> Text Post
+            </button>
+
             <button class="side-btn" onclick="addText()">
                 <span class="side-icon">T</span> Text
             </button>
 
-            <button class="side-btn" onclick="document.getElementById('imageUpload').click()">
+            <button class="side-btn" onclick="openPanel('image')">
                 <span class="side-icon">▧</span> Image
             </button>
 
@@ -96,6 +82,10 @@
             </button>
 
             <div class="sidebar-title">Canvas</div>
+
+            <button class="side-btn" onclick="openPanel('standards')">
+                <span class="side-icon">📐</span> Standards
+            </button>
 
             <button class="side-btn" onclick="openPanel('background')">
                 <span class="side-icon">●</span> Background
@@ -132,6 +122,22 @@
 
         <!-- RIGHT PANEL -->
         <aside class="right-panel" id="rightPanel">
+
+            <!-- MOBILE PANEL HEADER & SUB-NAV -->
+            <div class="mobile-panel-header" id="mobilePanelHeader">
+                <div class="mobile-drag-handle"></div>
+                <div class="mobile-header-top">
+                    <span class="mobile-category-title" id="mobileCategoryTitle">✦ CANVAS &amp; TEMPLATES</span>
+                    <button class="mobile-hide-btn" onclick="hideMobilePanel()">✕ Hide</button>
+                </div>
+                <div class="mobile-chips-row" id="mobileChipsRow">
+                    <button class="mobile-chip active" onclick="scrollToPanelSection('templatesPanel')">▦ Templates</button>
+                    <button class="mobile-chip" onclick="scrollToPanelSection('standardsPanel')">📐 Standards</button>
+                    <button class="mobile-chip" onclick="scrollToPanelSection('backgroundPanel')">● Background</button>
+                    <button class="mobile-chip" onclick="scrollToPanelSection('interactiveTextPanel')">💬 Text Post</button>
+                    <button class="mobile-chip" onclick="scrollToPanelSection('framesPanel')">🖼 Frames</button>
+                </div>
+            </div>
 
             <!-- TEMPLATES -->
             <section class="panel-section" id="templatesPanel">
@@ -171,6 +177,154 @@
 
             </section>
 
+            <!-- POST STANDARDS (RECOMMENDED) -->
+            <section class="panel-section" id="standardsPanel">
+
+                <div class="panel-heading">
+                    <span>Post Standards</span>
+                    <span class="badge-rec">Recommended</span>
+                </div>
+
+                <div class="standard-grid">
+
+                    <div class="standard-card active" id="stdCard-portrait" onclick="setPostStandard('portrait')">
+                        <div class="standard-info">
+                            <div class="standard-title">
+                                4:5 Portrait <span class="badge-rec">⭐ Best</span>
+                            </div>
+                            <div class="standard-sub">Instagram &amp; FB Feed · 1080×1350</div>
+                        </div>
+                        <span class="standard-dim">4:5</span>
+                    </div>
+
+                    <div class="standard-card" id="stdCard-square" onclick="setPostStandard('square')">
+                        <div class="standard-info">
+                            <div class="standard-title">1:1 Square</div>
+                            <div class="standard-sub">Classic Feed Post · 1080×1080</div>
+                        </div>
+                        <span class="standard-dim">1:1</span>
+                    </div>
+
+                    <div class="standard-card" id="stdCard-story" onclick="setPostStandard('story')">
+                        <div class="standard-info">
+                            <div class="standard-title">9:16 Vertical</div>
+                            <div class="standard-sub">Story, Reel, TikTok · 1080×1920</div>
+                        </div>
+                        <span class="standard-dim">9:16</span>
+                    </div>
+
+                    <div class="standard-card" id="stdCard-landscape" onclick="setPostStandard('landscape')">
+                        <div class="standard-info">
+                            <div class="standard-title">16:9 Landscape</div>
+                            <div class="standard-sub">Twitter / X, LinkedIn · 1200×675</div>
+                        </div>
+                        <span class="standard-dim">16:9</span>
+                    </div>
+
+                </div>
+
+                <div class="field" style="margin-top: 10px;">
+                    <button class="full-btn" onclick="toggleSafeZone()">
+                        📐 Toggle Safe Zone Guides
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- INTERACTIVE TEXT POST -->
+            <section class="panel-section" id="interactiveTextPanel">
+
+                <div class="panel-heading">
+                    <span>Interactive Text Post</span>
+                    <span style="font-size:11px;color:#38bdf8;">✦ Viral Formats</span>
+                </div>
+
+                <div class="it-preset-grid">
+
+                    <div class="it-preset-card" onclick="generateInteractivePost('tweet')">
+                        <span class="it-preset-icon">𝕏</span>
+                        <span class="it-preset-name">Viral Tweet</span>
+                        <span class="it-preset-tag">Verified Card</span>
+                    </div>
+
+                    <div class="it-preset-card" onclick="generateInteractivePost('insight')">
+                        <span class="it-preset-icon">💡</span>
+                        <span class="it-preset-name">Carousel Insight</span>
+                        <span class="it-preset-tag">Takeaways</span>
+                    </div>
+
+                    <div class="it-preset-card" onclick="generateInteractivePost('poll')">
+                        <span class="it-preset-icon">❓</span>
+                        <span class="it-preset-name">Poll / Debate</span>
+                        <span class="it-preset-tag">A vs B Vote</span>
+                    </div>
+
+                    <div class="it-preset-card" onclick="generateInteractivePost('news')">
+                        <span class="it-preset-icon">🔴</span>
+                        <span class="it-preset-name">Breaking &amp; Stat</span>
+                        <span class="it-preset-tag">Urgent Alert</span>
+                    </div>
+
+                    <div class="it-preset-card" onclick="generateInteractivePost('quote')">
+                        <span class="it-preset-icon">❝</span>
+                        <span class="it-preset-name">Minimal Quote</span>
+                        <span class="it-preset-tag">Aesthetic</span>
+                    </div>
+
+                    <div class="it-preset-card" onclick="generateInteractivePost('rules')">
+                        <span class="it-preset-icon">⚡</span>
+                        <span class="it-preset-name">3 Golden Rules</span>
+                        <span class="it-preset-tag">Actionable</span>
+                    </div>
+
+                </div>
+
+                <div class="panel-heading" style="margin-top: 14px;">
+                    <span>Post Content Builder</span>
+                </div>
+
+                <div class="field">
+                    <label>TAG / CATEGORY PILL</label>
+                    <input id="itTag" value="💡 MINDSET SHIFT" placeholder="e.g. 🔥 HOT TAKE" />
+                </div>
+
+                <div class="field">
+                    <label>HEADLINE / HOOK</label>
+                    <input id="itHeadline" value="The 4-Hour Focus Rule in 2026" placeholder="Main hook" />
+                </div>
+
+                <div class="field">
+                    <label>MAIN TEXT / BODY</label>
+                    <textarea id="itBody" rows="3" placeholder="Write your post points or question...">Focus on 1 needle-moving task.
+Turn off notifications.
+Protect your cognitive energy at all costs.</textarea>
+                </div>
+
+                <div class="field">
+                    <label>AUTHOR &amp; HANDLE</label>
+                    <input id="itAuthor" value="Alex Rivera · @alexrivera" placeholder="Name · @handle" />
+                </div>
+
+                <button class="full-btn" onclick="createCustomInteractivePost()" style="margin-bottom: 12px; background: linear-gradient(135deg, #3b82f6, #6366f1); border: none; font-weight: 700;">
+                    ✨ Generate Custom Text Post
+                </button>
+
+                <div class="panel-heading">
+                    <span>Quick Elements</span>
+                </div>
+
+                <div class="action-row">
+                    <button class="action-btn" onclick="addVerifiedBadge()">+ Verified</button>
+                    <button class="action-btn" onclick="addEngagementBar()">+ Stats Bar</button>
+                </div>
+
+                <div class="action-row">
+                    <button class="action-btn" onclick="addSwipeIndicator()">+ Swipe ➔</button>
+                    <button class="action-btn" onclick="addDiscussionPrompt()">+ Vote Callout</button>
+                </div>
+
+            </section>
+
             <!-- TEXT -->
             <section class="panel-section" id="textPanel">
 
@@ -180,7 +334,7 @@
 
                 <div class="field">
                     <label>TEXT</label>
-                    <input id="textInput" value="खुद पर हमेशा भरोसा करने का हुनर सीख लो" oninput="updateText()" />
+                    <input id="textInput" dir="ltr" style="text-align: left; direction: ltr;" value="खुद पर हमेशा भरोसा करने का हुनर सीख लो" oninput="updateText()" />
                 </div>
 
                 <div class="field">
@@ -213,6 +367,70 @@
                     <input id="strokeWidth" type="range" min="0" max="15" value="3" oninput="updateStrokeWidth()" onchange="saveHistory()" />
                 </div>
 
+                <div class="field">
+                    <label>ALIGNMENT</label>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="action-btn" style="flex: 1; padding: 6px;" onclick="setTextAlign('left')">Left</button>
+                        <button class="action-btn" style="flex: 1; padding: 6px;" onclick="setTextAlign('center')">Center</button>
+                        <button class="action-btn" style="flex: 1; padding: 6px;" onclick="setTextAlign('right')">Right</button>
+                    </div>
+                </div>
+
+                <!-- NEON GLOW CUSTOMIZER -->
+                <div class="field" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label style="margin: 0; font-weight: 800; color: #00f0ff; letter-spacing: 0.5px;">✦ NEON GLOW EFFECT</label>
+                        <button class="action-btn" id="neonToggleBtn" style="font-size: 10px; padding: 2px 7px;" onclick="toggleNeonGlow()">Toggle Glow</button>
+                    </div>
+
+                    <!-- Quick Palette Presets -->
+                    <div style="display: flex; gap: 6px; margin-bottom: 9px; justify-content: space-between;">
+                        <button type="button" title="Cyan Glow" onclick="applyNeonPreset('#00f0ff')" style="width: 24px; height: 24px; border-radius: 50%; background: #00f0ff; border: 2px solid #fff; box-shadow: 0 0 8px #00f0ff; cursor: pointer;"></button>
+                        <button type="button" title="Pink Glow" onclick="applyNeonPreset('#ff007f')" style="width: 24px; height: 24px; border-radius: 50%; background: #ff007f; border: 2px solid #fff; box-shadow: 0 0 8px #ff007f; cursor: pointer;"></button>
+                        <button type="button" title="Green Glow" onclick="applyNeonPreset('#39ff14')" style="width: 24px; height: 24px; border-radius: 50%; background: #39ff14; border: 2px solid #fff; box-shadow: 0 0 8px #39ff14; cursor: pointer;"></button>
+                        <button type="button" title="Purple Glow" onclick="applyNeonPreset('#b026ff')" style="width: 24px; height: 24px; border-radius: 50%; background: #b026ff; border: 2px solid #fff; box-shadow: 0 0 8px #b026ff; cursor: pointer;"></button>
+                        <button type="button" title="Gold Glow" onclick="applyNeonPreset('#ffe600')" style="width: 24px; height: 24px; border-radius: 50%; background: #ffe600; border: 2px solid #fff; box-shadow: 0 0 8px #ffe600; cursor: pointer;"></button>
+                        <button type="button" title="Red Glow" onclick="applyNeonPreset('#ff3300')" style="width: 24px; height: 24px; border-radius: 50%; background: #ff3300; border: 2px solid #fff; box-shadow: 0 0 8px #ff3300; cursor: pointer;"></button>
+                        <button type="button" title="Ice White" onclick="applyNeonPreset('#ffffff')" style="width: 24px; height: 24px; border-radius: 50%; background: #ffffff; border: 2px solid #ddd; box-shadow: 0 0 8px #ffffff; cursor: pointer;"></button>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                        <div style="flex: 1;">
+                            <label style="font-size: 10px; color: var(--muted); margin-bottom: 3px; display: block;">GLOW COLOR</label>
+                            <input id="neonColor" class="color-input" type="color" value="#00f0ff" style="width: 100%; height: 32px;" onchange="updateNeonColor(this.value)" />
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="font-size: 10px; color: var(--muted); margin-bottom: 3px; display: block;">TUBE CORE</label>
+                            <select id="neonCoreType" onchange="updateNeonCore(this.value)" style="height: 32px; font-size: 11px; padding: 0 6px;">
+                                <option value="white">White Core (Real)</option>
+                                <option value="color">Tinted Core</option>
+                                <option value="hollow">Hollow Glass</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 8px;">
+                        <label style="display: flex; justify-content: space-between; font-size: 11px;">
+                            <span>GLOW BLUR / RADIUS</span>
+                            <span id="neonBlurVal" style="color: #00f0ff; font-weight: 700;">22px</span>
+                        </label>
+                        <input id="neonBlur" type="range" min="0" max="60" value="22" oninput="updateNeonBlur(this.value)" onchange="saveHistory()" />
+                    </div>
+
+                    <div class="field" style="margin-bottom: 8px;">
+                        <label style="display: flex; justify-content: space-between; font-size: 11px;">
+                            <span>NEON TUBE BORDER</span>
+                            <span id="neonStrokeVal" style="color: #00f0ff; font-weight: 700;">2px</span>
+                        </label>
+                        <input id="neonStroke" type="range" min="0" max="10" value="2" oninput="updateNeonStroke(this.value)" onchange="saveHistory()" />
+                    </div>
+
+                    <div class="action-row" style="margin-bottom: 12px;">
+                        <button class="action-btn" style="flex: 1;" onclick="applyNeonPreset('#00f0ff')">✨ Apply Neon</button>
+                        <button class="action-btn" style="flex: 1;" onclick="removeNeonGlow()">✕ Remove Glow</button>
+                    </div>
+                </div>
+
                 <button class="full-btn" onclick="addText()">
                     + Add New Text
                 </button>
@@ -226,7 +444,7 @@
                     <span>Quick Text Styles</span>
                 </div>
 
-                <div class="style-grid">
+                <div class="style-grid" style="grid-template-columns: 1fr 1fr; gap: 7px;">
 
                     <div class="style style-news" onclick="applyStyle('news')">
                         सरकारी DATA
@@ -240,10 +458,61 @@
                         VIRAL
                     </div>
 
-                    <div class="style style-neon" onclick="applyStyle('neon')">
-                        TRENDING
+                    <div class="style style-neon" onclick="applyNeonPreset('#00f0ff')">
+                        CYAN NEON
                     </div>
 
+                    <div class="style style-neon-pink" onclick="applyNeonPreset('#ff007f')">
+                        PINK NEON
+                    </div>
+
+                    <div class="style style-neon-green" onclick="applyNeonPreset('#39ff14')">
+                        GREEN NEON
+                    </div>
+
+                    <div class="style style-neon-purple" onclick="applyNeonPreset('#b026ff')">
+                        PURPLE NEON
+                    </div>
+
+                    <div class="style style-neon" style="text-shadow: 0 0 10px #ffe600, 0 0 20px #ff3300;" onclick="applyNeonPreset('#ffe600')">
+                        GOLD NEON
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- IMAGE & OPACITY -->
+            <section class="panel-section" id="imagePanel">
+
+                <div class="panel-heading">
+                    <span>Imported Image</span>
+                    <button class="action-btn" style="font-size: 11px; padding: 4px 8px;" onclick="document.getElementById('imageUpload').click()">+ Import Image</button>
+                </div>
+
+                <div class="field">
+                    <label>IMAGE OPACITY: <span id="imageOpacityVal" style="color: #38bdf8; font-weight: 800;">100%</span></label>
+                    <input id="imageOpacity" type="range" min="0" max="1" step="0.01" value="1" oninput="updateImageOpacity(this.value)" onchange="saveHistory()" />
+                </div>
+
+                <div class="field">
+                    <label>OPACITY PRESETS</label>
+                    <div class="action-row" style="margin-bottom: 6px;">
+                        <button class="action-btn" onclick="setImageOpacity(1.0)">100%</button>
+                        <button class="action-btn" onclick="setImageOpacity(0.75)">75%</button>
+                        <button class="action-btn" onclick="setImageOpacity(0.50)">50%</button>
+                        <button class="action-btn" onclick="setImageOpacity(0.25)">25%</button>
+                        <button class="action-btn" onclick="setImageOpacity(0.10)">10%</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>LAYER ARRANGE &amp; FIT</label>
+                    <div class="action-row">
+                        <button class="action-btn" onclick="sendImageToBack()">⬇ Back</button>
+                        <button class="action-btn" onclick="bringImageToFront()">⬆ Front</button>
+                        <button class="action-btn" onclick="fitImageToCanvas()">⛶ Fit</button>
+                    </div>
                 </div>
 
             </section>
@@ -421,7 +690,7 @@
                 <button class="full-btn" style="margin-bottom:12px;" onclick="document.getElementById('bgImageUpload').click()">
                     📷 Upload Background Image
                 </button>
-                <input id="bgImageUpload" type="file" accept="image/*" hidden onchange="uploadBackgroundImage(event)" />
+                <input id="bgImageUpload" type="file" accept="image/*" hidden="" onchange="uploadBackgroundImage(event)" />
 
                 <button class="full-btn" onclick="fitCanvas()">
                     ⛶ Fit Canvas to Screen
@@ -445,66 +714,32 @@
 
     </main>
 
-    <!-- OPTIONS TRAY (mobile) -->
-    <div class="options-tray" id="optionsTray">
-        <div class="options-tray-inner">
-            <div class="options-tray-title">Options</div>
-            <div class="options-tray-grid">
-                <button class="options-tray-btn" onclick="addText(); closeOptionsTray()">
-                    <span class="otb-icon">T</span>
-                    <span>Text</span>
-                </button>
-                <button class="options-tray-btn" onclick="document.getElementById('imageUpload').click(); closeOptionsTray()">
-                    <span class="otb-icon">▧</span>
-                    <span>Image</span>
-                </button>
-                <button class="options-tray-btn" onclick="mobilePanelFromTray('shapes')">
-                    <span class="otb-icon">□</span>
-                    <span>Shapes</span>
-                </button>
-                <button class="options-tray-btn" onclick="mobilePanelFromTray('frames')">
-                    <span class="otb-icon">🖼</span>
-                    <span>Frames</span>
-                </button>
-                <button class="options-tray-btn" onclick="mobilePanelFromTray('styles')">
-                    <span class="otb-icon">✦</span>
-                    <span>Text Styles</span>
-                </button>
-                <button class="options-tray-btn" onclick="mobilePanelFromTray('filters')">
-                    <span class="otb-icon">◐</span>
-                    <span>Filter</span>
-                </button>
-            </div>
-        </div>
-    </div>
-    <div class="options-tray-backdrop" id="optionsTrayBackdrop" onclick="closeOptionsTray()"></div>
-
-    <!-- MOBILE TOOLBAR -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
     <nav class="mobile-toolbar">
 
-        <button class="mobile-tool active" id="mobileTabTemplates" onclick="mobilePanel('templates',this)">
+        <button class="mobile-tool active" id="mobNav-canvas" onclick="toggleMobileCategory('canvas', this)">
             <span>▦</span>
-            <span>Templates</span>
+            <span>Canvas</span>
         </button>
 
-        <button class="mobile-tool" id="mobileTabFilters" onclick="mobilePanel('filters',this)">
-            <span>◐</span>
-            <span>Filters</span>
+        <button class="mobile-tool" id="mobNav-text" onclick="toggleMobileCategory('text', this)">
+            <span>✍</span>
+            <span>Text &amp; Font</span>
         </button>
 
-        <button class="mobile-tool" id="mobileTabLayers" onclick="mobilePanel('layers',this)">
-            <span>☷</span>
-            <span>Layers</span>
+        <button class="mobile-tool" id="mobNav-tools" onclick="toggleMobileCategory('tools', this)">
+            <span>🛠</span>
+            <span>Tools</span>
         </button>
 
-        <button class="mobile-tool" id="mobileTabBackground" onclick="mobilePanel('background',this)">
-            <span>●</span>
-            <span>Background</span>
+        <button class="mobile-tool" id="mobNav-image" onclick="toggleMobileCategory('image', this)">
+            <span>▧</span>
+            <span>Image</span>
         </button>
 
-        <button class="mobile-tool" id="mobileTabOptions" onclick="toggleOptionsTray(this)">
-            <span>⋯</span>
-            <span>Options</span>
+        <button class="mobile-tool mobile-tool-hide" onclick="hideMobilePanel()">
+            <span>✕</span>
+            <span>Hide</span>
         </button>
 
     </nav>
