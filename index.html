@@ -5,7 +5,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700;800;900&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&amp;family=Oswald:wght@400;500;600;700&amp;family=Permanent+Marker&amp;display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700;800;900&amp;family=Modak&amp;family=Mukta:wght@600;700;800&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&amp;family=Oswald:wght@400;500;600;700&amp;family=Permanent+Marker&amp;family=Poppins:wght@600;700;800;900&amp;family=Rozha+One&amp;family=Yatra+One&amp;display=swap" rel="stylesheet" />
 
 <script src="https://cdn.jsdelivr.net/npm/fabric@6.7.1/dist/index.min.js"></script>
 
@@ -124,6 +124,14 @@
 
                 <div class="style-grid">
 
+                    <div class="style style-gold3d" onclick="templateGold3D()">
+                        लोग भगवान<br><small style="font-size:10px; font-weight:400;">3D GOLD</small>
+                    </div>
+
+                    <div class="style style-fire3d" onclick="templateThumbnail3D()">
+                        हूतियों ने<br><small style="font-size:10px; font-weight:400;">3D NEWS</small>
+                    </div>
+
                     <div class="style style-news" onclick="templateNews()">
                         BREAKING<br />NEWS
                     </div>
@@ -160,19 +168,38 @@
                 </div>
 
                 <div class="field">
-                    <label>TEXT</label>
-                    <input id="textInput" value="खुद पर हमेशा भरोसा करने का हुनर सीख लो" oninput="updateText()" />
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                        <label style="margin-bottom: 0;">TEXT</label>
+                        <button class="text-del-btn" onclick="deleteActiveText()" title="Delete active text box">
+                            ✕ Delete
+                        </button>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <input id="textInput" value="खुद पर हमेशा भरोसा करने का हुनर सीख लो" oninput="updateText()" style="flex: 1;" />
+                        <button class="icon-btn" onclick="deleteActiveText()" title="Delete active text" style="background: #2b0f0f; border-color: #5c1d1d; color: #ff5555; padding: 0 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                            ✕
+                        </button>
+                    </div>
                 </div>
 
                 <div class="field">
-                    <label>FONT</label>
+                    <label>FONT (फॉन्ट)</label>
                     <select id="fontSelect" onchange="updateFont()">
-                        <option value="Noto Sans Devanagari">Noto Sans Devanagari</option>
-                        <option value="Inter">Inter</option>
-                        <option value="Anton">Anton</option>
-                        <option value="Bebas Neue">Bebas Neue</option>
-                        <option value="Oswald">Oswald</option>
-                        <option value="Permanent Marker">Permanent Marker</option>
+                        <optgroup label="Devanagari 3D &amp; Poster (Attached Images)">
+                            <option value="Yatra One" selected>Yatra One (3D Post Hindi)</option>
+                            <option value="Modak">Modak (Ultra Thick 3D)</option>
+                            <option value="Rozha One">Rozha One (Headline Serif)</option>
+                            <option value="Noto Sans Devanagari">Noto Sans Devanagari</option>
+                            <option value="Poppins">Poppins (Bold Clean)</option>
+                            <option value="Mukta">Mukta (Heavy)</option>
+                        </optgroup>
+                        <optgroup label="English Headline">
+                            <option value="Anton">Anton</option>
+                            <option value="Bebas Neue">Bebas Neue</option>
+                            <option value="Oswald">Oswald</option>
+                            <option value="Inter">Inter</option>
+                            <option value="Permanent Marker">Permanent Marker</option>
+                        </optgroup>
                     </select>
                 </div>
 
@@ -194,9 +221,32 @@
                     <input id="strokeWidth" type="range" min="0" max="15" value="3" oninput="updateStrokeWidth()" onchange="saveHistory()" />
                 </div>
 
-                <button class="full-btn" onclick="addText()">
-                    + Add New Text
-                </button>
+                <div style="display: flex; gap: 8px;">
+                    <button class="full-btn" onclick="addText()" style="flex: 1;">
+                        + Add Normal Text
+                    </button>
+                    <button class="full-btn" onclick="deleteActiveText()" style="width: auto; padding: 0 14px; background: #240c0c; border-color: #551818; color: #ff5555;" title="Delete selected text box">
+                        🗑 Delete
+                    </button>
+                </div>
+
+                <div class="field" style="margin-top: 14px;">
+                    <label>✦ ATTACHED IMAGE 3D FONTS</label>
+                    <div class="style-grid" style="grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
+                        <button class="full-btn" style="background: linear-gradient(135deg, #2b1100, #000); border-color: #d97706; color: #ffeb3b; font-family: 'Yatra One', cursive; font-size: 12px; height: 38px;" onclick="add3DText('gold3d')">
+                            + 3D Gold (इमेज 1)
+                        </button>
+                        <button class="full-btn" style="background: linear-gradient(135deg, #2b0505, #000); border-color: #ef4444; color: #ff3328; font-family: 'Yatra One', cursive; font-size: 12px; height: 38px;" onclick="add3DText('fire3d')">
+                            + 3D Red (इमेज 2)
+                        </button>
+                        <button class="full-btn" style="background: linear-gradient(135deg, #052110, #000); border-color: #22c55e; color: #4ade80; font-family: 'Yatra One', cursive; font-size: 12px; height: 38px;" onclick="add3DText('green3d')">
+                            + 3D Green
+                        </button>
+                        <button class="full-btn" style="background: linear-gradient(135deg, #211c00, #000); border-color: #eab308; color: #fde047; font-family: 'Yatra One', cursive; font-size: 12px; height: 38px;" onclick="add3DText('yellow3d')">
+                            + 3D Yellow
+                        </button>
+                    </div>
+                </div>
 
             </section>
 
@@ -208,6 +258,26 @@
                 </div>
 
                 <div class="style-grid">
+
+                    <div class="style style-gold3d" onclick="applyStyle('gold3d')">
+                        लोग भगवान<br><small style="font-size:10px; opacity:0.85;">(3D GOLD)</small>
+                    </div>
+
+                    <div class="style style-fire3d" onclick="applyStyle('fire3d')">
+                        ढहाया !<br><small style="font-size:10px; opacity:0.85;">(3D RED)</small>
+                    </div>
+
+                    <div class="style style-green3d" onclick="applyStyle('green3d')">
+                        सऊदी को<br><small style="font-size:10px; opacity:0.85;">(3D GREEN)</small>
+                    </div>
+
+                    <div class="style style-yellow3d" onclick="applyStyle('yellow3d')">
+                        पहनकर<br><small style="font-size:10px; opacity:0.85;">(3D YELLOW)</small>
+                    </div>
+
+                    <div class="style style-modak3d" onclick="applyStyle('modak3d')">
+                        मोदक 3D
+                    </div>
 
                     <div class="style style-news" onclick="applyStyle('news')">
                         सरकारी DATA

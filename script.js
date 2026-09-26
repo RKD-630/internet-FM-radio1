@@ -10,6 +10,83 @@ const canvas = new fabric.Canvas('canvas', {
     selection: true
 });
 
+/* =========================================
+   CUSTOM DELETE CONTROL POINT (ON-CANVAS)
+========================================= */
+
+function renderDeleteControlPoint(ctx, left, top, styleOverride, fabricObject) {
+    const size = this.cornerSize || 22;
+    ctx.save();
+    ctx.translate(left, top);
+    const angleRad = ((fabricObject.angle || 0) * Math.PI) / 180;
+    ctx.rotate(angleRad);
+
+    // Outer circle shadow & fill
+    ctx.beginPath();
+    ctx.arc(0, 0, size / 2, 0, Math.PI * 2, false);
+    ctx.fillStyle = '#ef4444';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetX = 1;
+    ctx.shadowOffsetY = 1;
+    ctx.fill();
+
+    // White outline ring
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    // White '✕' cross icon
+    const cross = size * 0.28;
+    ctx.beginPath();
+    ctx.moveTo(-cross, -cross);
+    ctx.lineTo(cross, cross);
+    ctx.moveTo(cross, -cross);
+    ctx.lineTo(-cross, cross);
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+function deleteControlAction(eventData, transformData) {
+    const target = transformData ? transformData.target : canvas.getActiveObject();
+    const c = (target && target.canvas) ? target.canvas : canvas;
+    if (target && c) {
+        c.remove(target);
+        c.discardActiveObject();
+        c.renderAll();
+        if (typeof saveHistory === 'function') saveHistory();
+        if (typeof updateLayers === 'function') updateLayers();
+        if (typeof syncControls === 'function') syncControls();
+        if (typeof showToast === 'function') showToast("Text box deleted");
+    }
+    return true;
+}
+
+if (typeof fabric !== 'undefined' && fabric.Control) {
+    const deleteCornerControl = new fabric.Control({
+        x: 0.5,
+        y: -0.5,
+        offsetY: -10,
+        offsetX: 10,
+        cursorStyle: 'pointer',
+        mouseUpHandler: deleteControlAction,
+        render: renderDeleteControlPoint,
+        cornerSize: 22
+    });
+
+    if (fabric.Textbox && fabric.Textbox.prototype.controls) {
+        fabric.Textbox.prototype.controls.deleteControl = deleteCornerControl;
+    }
+    if (fabric.Object && fabric.Object.prototype.controls) {
+        fabric.Object.prototype.controls.deleteControl = deleteCornerControl;
+    }
+}
+
 let zoom = 1;
 let history = [];
 let historyIndex = -1;
@@ -164,15 +241,43 @@ function updateText() {
     saveHistory();
 }
 
+function deleteActiveText() {
+
+    const obj = selectedText() || canvas.getActiveObject();
+
+    if (!obj) {
+        showToast("Select a text box to delete");
+        return;
+    }
+
+    canvas.remove(obj);
+    canvas.discardActiveObject();
+    canvas.renderAll();
+
+    saveHistory();
+    updateLayers();
+    syncControls();
+
+    showToast("Text box deleted");
+}
+
 function updateFont() {
 
     const obj = selectedText();
 
     if (!obj) return;
 
+    const font = document.getElementById('fontSelect').value;
+
     obj.set({
-        fontFamily: document.getElementById('fontSelect').value
+        fontFamily: font
     });
+
+    if (document.fonts && document.fonts.load) {
+        document.fonts.load(`55px "${font}"`).then(() => {
+            canvas.renderAll();
+        }).catch(() => {});
+    }
 
     canvas.renderAll();
     saveHistory();
@@ -243,7 +348,8 @@ function updateStrokeWidth() {
 
 function toHexColor(colorStr) {
     if (!colorStr) return '#ffffff';
-    if (typeof colorStr === 'string' && colorStr.startsWith('#')) {
+    if (typeof colorStr !== 'string') return '#ffd400';
+    if (colorStr.startsWith('#')) {
         if (colorStr.length === 4) {
             return '#' + colorStr[1] + colorStr[1] + colorStr[2] + colorStr[2] + colorStr[3] + colorStr[3];
         }
@@ -303,14 +409,130 @@ function applyStyle(type) {
         return applyStyle(type);
     }
 
+    function makeVerticalGradient(colorStops) {
+        return new fabric.Gradient({
+            type: 'linear',
+            gradientUnits: 'percentage',
+            coords: { x1: 0, y1: 0, x2: 0, y2: 1 },
+            colorStops: colorStops
+        });
+    }
+
+    const goldGrad = makeVerticalGradient([
+        { offset: 0, color: '#fff9a6' },
+        { offset: 0.35, color: '#facc15' },
+        { offset: 0.75, color: '#d97706' },
+        { offset: 1, color: '#78350f' }
+    ]);
+
+    const fireGrad = makeVerticalGradient([
+        { offset: 0, color: '#ff5500' },
+        { offset: 0.45, color: '#dc2626' },
+        { offset: 1, color: '#7f1d1d' }
+    ]);
+
+    const greenGrad = makeVerticalGradient([
+        { offset: 0, color: '#86efac' },
+        { offset: 0.4, color: '#22c55e' },
+        { offset: 1, color: '#14532d' }
+    ]);
+
+    const yellowGrad = makeVerticalGradient([
+        { offset: 0, color: '#fef08a' },
+        { offset: 0.4, color: '#eab308' },
+        { offset: 1, color: '#a16207' }
+    ]);
+
     const styles = {
+
+        gold3d: {
+            fill: goldGrad,
+            stroke: '#4a0505',
+            strokeWidth: 5,
+            paintFirst: 'stroke',
+            fontFamily: 'Yatra One',
+            fontWeight: '900',
+            backgroundColor: '',
+            shadow: {
+                color: '#260000',
+                blur: 0,
+                offsetX: 5,
+                offsetY: 7
+            }
+        },
+
+        fire3d: {
+            fill: fireGrad,
+            stroke: '#ffffff',
+            strokeWidth: 6,
+            paintFirst: 'stroke',
+            fontFamily: 'Yatra One',
+            fontWeight: '900',
+            backgroundColor: '',
+            shadow: {
+                color: '#000000',
+                blur: 0,
+                offsetX: 6,
+                offsetY: 8
+            }
+        },
+
+        green3d: {
+            fill: greenGrad,
+            stroke: '#000000',
+            strokeWidth: 5,
+            paintFirst: 'stroke',
+            fontFamily: 'Yatra One',
+            fontWeight: '900',
+            backgroundColor: '',
+            shadow: {
+                color: '#052e16',
+                blur: 0,
+                offsetX: 5,
+                offsetY: 6
+            }
+        },
+
+        yellow3d: {
+            fill: yellowGrad,
+            stroke: '#7f1d1d',
+            strokeWidth: 5,
+            paintFirst: 'stroke',
+            fontFamily: 'Yatra One',
+            fontWeight: '900',
+            backgroundColor: '',
+            shadow: {
+                color: '#450a0a',
+                blur: 0,
+                offsetX: 5,
+                offsetY: 7
+            }
+        },
+
+        modak3d: {
+            fill: '#ffd400',
+            stroke: '#000000',
+            strokeWidth: 6,
+            paintFirst: 'stroke',
+            fontFamily: 'Modak',
+            fontWeight: '900',
+            backgroundColor: '',
+            shadow: {
+                color: '#dc2626',
+                blur: 0,
+                offsetX: 6,
+                offsetY: 6
+            }
+        },
 
         news: {
             fill: '#ffd400',
             stroke: '#000000',
             strokeWidth: 5,
+            paintFirst: 'stroke',
             fontFamily: 'Noto Sans Devanagari',
             fontWeight: '900',
+            backgroundColor: '',
             shadow: {
                 color: '#000',
                 blur: 5,
@@ -323,6 +545,7 @@ function applyStyle(type) {
             fill: '#ffffff',
             stroke: '#000000',
             strokeWidth: 6,
+            paintFirst: 'stroke',
             fontFamily: 'Noto Sans Devanagari',
             fontWeight: '900',
             backgroundColor: '#e62a20',
@@ -333,17 +556,21 @@ function applyStyle(type) {
             fill: '#ffd400',
             stroke: '#050505',
             strokeWidth: 7,
+            paintFirst: 'stroke',
             fontFamily: 'Anton',
             fontWeight: '900',
-            backgroundColor: ''
+            backgroundColor: '',
+            shadow: null
         },
 
         neon: {
             fill: '#ffffff',
             stroke: '#00eaff',
             strokeWidth: 2,
+            paintFirst: 'stroke',
             fontFamily: 'Inter',
             fontWeight: '900',
+            backgroundColor: '',
             shadow: {
                 color: '#00eaff',
                 blur: 18,
@@ -353,13 +580,64 @@ function applyStyle(type) {
         }
     };
 
-    obj.set(styles[type]);
+    if (styles[type]) {
+        obj.set(styles[type]);
+        const targetFont = styles[type].fontFamily;
+        if (targetFont && document.fonts && document.fonts.load) {
+            document.fonts.load(`55px "${targetFont}"`).then(() => {
+                canvas.renderAll();
+            }).catch(() => {});
+        }
+    }
 
     canvas.renderAll();
     syncControls();
     saveHistory();
 
     showToast("Style applied");
+}
+
+function add3DText(styleType = 'gold3d', customText) {
+    const defaultTexts = {
+        gold3d: 'लोग भगवान तक बदल लेते है',
+        fire3d: 'हूतियों ने ढहाया !',
+        green3d: 'सऊदी को चप्पल पहनकर',
+        yellow3d: 'आज की सबसे बड़ी खबर',
+        modak3d: 'कड़वा सच — जीवन का अनुभव'
+    };
+
+    const text = customText || defaultTexts[styleType] || 'लोग भगवान तक बदल लेते है';
+    const isModak = styleType === 'modak3d';
+    const font = isModak ? 'Modak' : 'Yatra One';
+
+    const obj = new fabric.Textbox(text, {
+        left: canvas.getWidth() / 2 - 210,
+        top: canvas.getHeight() / 2 - 45,
+        width: 420,
+        fontFamily: font,
+        fontSize: isModak ? 62 : 55,
+        fontWeight: '900',
+        textAlign: 'center',
+        originX: 'left',
+        originY: 'top',
+        padding: 8,
+        editable: true
+    });
+
+    obj.name = "3D Text";
+    canvas.add(obj);
+    canvas.setActiveObject(obj);
+
+    applyStyle(styleType);
+
+    if (document.fonts && document.fonts.load) {
+        document.fonts.load(`60px "${font}"`).then(() => {
+            canvas.renderAll();
+        }).catch(() => {});
+    }
+
+    updateLayers();
+    showToast("3D Post Text Added!");
 }
 
 
@@ -849,6 +1127,175 @@ function templateDefaultQuote() {
     saveHistory();
 }
 
+function templateGold3D() {
+
+    clearCanvas();
+
+    canvas.backgroundColor = '#070202';
+
+    // Subtitle top
+    addPosterText(
+        'कड़वा सच — जीवन का अनुभव',
+        '#ff9800',
+        30,
+        95,
+        'Noto Sans Devanagari'
+    );
+
+    // 3D Gold Headline (Image 1 Style)
+    const goldText = new fabric.Textbox('लोग भगवान\nतक बदल लेते है', {
+        left: 25,
+        top: 190,
+        width: 490,
+        fontFamily: 'Yatra One',
+        fontSize: 66,
+        fontWeight: '900',
+        textAlign: 'center',
+        paintFirst: 'stroke',
+        stroke: '#4a0505',
+        strokeWidth: 6,
+        shadow: {
+            color: '#260000',
+            blur: 0,
+            offsetX: 6,
+            offsetY: 8
+        },
+        editable: true
+    });
+
+    goldText.set('fill', new fabric.Gradient({
+        type: 'linear',
+        gradientUnits: 'percentage',
+        coords: { x1: 0, y1: 0, x2: 0, y2: 1 },
+        colorStops: [
+            { offset: 0, color: '#fff9a6' },
+            { offset: 0.35, color: '#facc15' },
+            { offset: 0.75, color: '#d97706' },
+            { offset: 1, color: '#78350f' }
+        ]
+    }));
+    goldText.name = "3D Gold Post";
+    canvas.add(goldText);
+
+    // Bottom Decorative Pill Badge
+    addBox(40, 480, 460, 75, '#1e0505');
+    const bottomPill = canvas.getObjects().slice(-1)[0];
+    if (bottomPill) {
+        bottomPill.set({ rx: 38, ry: 38, stroke: '#d97706', strokeWidth: 2 });
+    }
+
+    addPosterText('✦ TRUTH OF LIFE ✦', '#ffd400', 32, 500, 'Yatra One');
+
+    if (document.fonts && document.fonts.load) {
+        document.fonts.load('66px "Yatra One"').then(() => {
+            canvas.renderAll();
+        }).catch(() => {});
+    }
+
+    canvas.renderAll();
+    saveHistory();
+    updateLayers();
+    showToast("3D Gold Post Template Loaded");
+}
+
+function templateThumbnail3D() {
+
+    clearCanvas();
+
+    canvas.backgroundColor = '#0b0c10';
+
+    // Top box
+    addBox(20, 40, 500, 110, '#000000');
+    const topBox = canvas.getObjects().slice(-1)[0];
+    if (topBox) {
+        topBox.set({ rx: 14, ry: 14, stroke: '#22c55e', strokeWidth: 3 });
+    }
+
+    // Top Green 3D Text (Image 2 Top)
+    const topText = new fabric.Textbox('सऊदी को चप्पल पहनकर', {
+        left: 25,
+        top: 64,
+        width: 490,
+        fontFamily: 'Yatra One',
+        fontSize: 44,
+        fontWeight: '900',
+        textAlign: 'center',
+        paintFirst: 'stroke',
+        stroke: '#000000',
+        strokeWidth: 5,
+        shadow: {
+            color: '#052e16',
+            blur: 0,
+            offsetX: 4,
+            offsetY: 6
+        },
+        editable: true
+    });
+    topText.set('fill', new fabric.Gradient({
+        type: 'linear',
+        gradientUnits: 'percentage',
+        coords: { x1: 0, y1: 0, x2: 0, y2: 1 },
+        colorStops: [
+            { offset: 0, color: '#86efac' },
+            { offset: 0.45, color: '#22c55e' },
+            { offset: 1, color: '#14532d' }
+        ]
+    }));
+    topText.name = "3D Green Headline";
+    canvas.add(topText);
+
+    // Bottom 3D Flame Red with White Outline (Image 2 Bottom)
+    const redText = new fabric.Textbox('हूतियों ने ढहाया !', {
+        left: 20,
+        top: 220,
+        width: 500,
+        fontFamily: 'Yatra One',
+        fontSize: 68,
+        fontWeight: '900',
+        textAlign: 'center',
+        paintFirst: 'stroke',
+        stroke: '#ffffff',
+        strokeWidth: 7,
+        shadow: {
+            color: '#000000',
+            blur: 0,
+            offsetX: 7,
+            offsetY: 9
+        },
+        editable: true
+    });
+    redText.set('fill', new fabric.Gradient({
+        type: 'linear',
+        gradientUnits: 'percentage',
+        coords: { x1: 0, y1: 0, x2: 0, y2: 1 },
+        colorStops: [
+            { offset: 0, color: '#ff5500' },
+            { offset: 0.5, color: '#dc2626' },
+            { offset: 1, color: '#7f1d1d' }
+        ]
+    }));
+    redText.name = "3D Red Headline";
+    canvas.add(redText);
+
+    // Subtitle
+    addPosterText('आज की सबसे बड़ी UPDATE', '#ffd400', 36, 410, 'Noto Sans Devanagari');
+
+    // Bottom Breaking Bar
+    addBox(20, 520, 500, 85, '#e5251b');
+    addPosterText('BREAKING NEWS 2026', '#ffffff', 40, 540, 'Anton');
+
+    if (document.fonts && document.fonts.load) {
+        document.fonts.load('68px "Yatra One"').then(() => {
+            canvas.renderAll();
+        }).catch(() => {});
+    }
+
+    canvas.renderAll();
+    saveHistory();
+    updateLayers();
+    showToast("3D News Thumbnail Template Loaded");
+}
+
 function templateNews() {
 
     clearCanvas();
@@ -856,21 +1303,13 @@ function templateNews() {
     canvas.backgroundColor = '#050607';
 
     addPosterText(
-        'सरकारी डेटा क्या कहता है?',
-        '#ffffff',
+        'मेहनत इतनी खामोशी से करो कि सफलता शोर मचा दे।',
+        '#ffd400',
         54,
         45
     );
-
     addPosterText(
-        'SC/ST ACT',
-        '#ffd400',
-        88,
-        170
-    );
-
-    addPosterText(
-        'के कितने मामले?',
+        'सफलता एक दिन में नहीं, हर दिन की मेहनत से मिलती है।',
         '#ffffff',
         52,
         285

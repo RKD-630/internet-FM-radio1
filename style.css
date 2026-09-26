@@ -291,6 +291,61 @@ select:focus {
     border-color: #777;
 }
 
+.style-gold3d {
+    background: radial-gradient(circle at 50% 30%, #300a00 0%, #080101 100%);
+    color: #ffeb3b;
+    font-family: 'Yatra One', cursive;
+    font-weight: 900;
+    font-size: 13px;
+    line-height: 1.25;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 0 #5c0606, 0 4px 0 #300000, 0 6px 2px #000;
+    border: 1px solid #d97706;
+}
+
+.style-fire3d {
+    background: radial-gradient(circle at 50% 30%, #360505 0%, #0a0101 100%);
+    color: #ff2200;
+    font-family: 'Yatra One', cursive;
+    font-weight: 900;
+    font-size: 14px;
+    line-height: 1.25;
+    -webkit-text-stroke: 0.8px #ffffff;
+    text-shadow: 0 3px 0 #000000, 0 5px 0 #000000;
+    border: 1px solid #ef4444;
+}
+
+.style-green3d {
+    background: #000000;
+    color: #4ade80;
+    font-family: 'Yatra One', cursive;
+    font-weight: 900;
+    font-size: 13px;
+    line-height: 1.25;
+    text-shadow: 0 2px 0 #000000, 0 4px 0 #052e16;
+    border: 1px solid #22c55e;
+}
+
+.style-yellow3d {
+    background: #000000;
+    color: #fde047;
+    font-family: 'Yatra One', cursive;
+    font-weight: 900;
+    font-size: 13px;
+    line-height: 1.25;
+    text-shadow: 0 2px 0 #7f1d1d, 0 4px 0 #450a0a;
+    border: 1px solid #eab308;
+}
+
+.style-modak3d {
+    background: #080808;
+    color: #ffd400;
+    font-family: 'Modak', cursive;
+    font-size: 16px;
+    text-shadow: 0 2px 0 #e52b20, 0 4px 0 #000;
+    border: 1px solid #f59e0b;
+}
+
 .style-news {
     background: #050505;
     color: #ffd400;
@@ -344,6 +399,23 @@ select:focus {
 
 .full-btn:hover {
     background: #252933;
+}
+
+.text-del-btn {
+    background: none;
+    border: none;
+    color: #ff5555;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.text-del-btn:hover {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ff8888;
 }
 
 /* LAYERS */
